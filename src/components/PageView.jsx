@@ -4,7 +4,7 @@ import { img, localiseImages, pageHero, therapyHeroImages } from '../data/site.j
 import {
   backgroundHero, compactSpacing, isCompactPath, recolour, servicesIndex, splitHero, therapyTopic,
 } from '../lib/transforms.js';
-import { serviceLayout } from '../lib/serviceLayout.js';
+import { placeToc, serviceLayout } from '../lib/serviceLayout.js';
 import Faq from './Faq.jsx';
 import ContactForm from './ContactForm.jsx';
 import HomeServices from './HomeServices.jsx';
@@ -18,6 +18,44 @@ const WIDGETS = {
   services: HomeServices,
   related: RelatedTopics,
 };
+
+// Scroll so a section lands just below the sticky header (its height varies with screen width); sections
+// bring their own top padding, sub-headings get a little breathing room. Lazy-loaded photos above the
+// target can change the page's layout while the smooth scroll is under way, so once the scroll settles
+// the position is checked again and corrected (a few times at most).
+function scrollToSection(target, behavior) {
+  const offset = () => {
+    const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    const gap = target.tagName === 'SECTION' || target.tagName === 'ARTICLE' ? 0 : 16;
+    return target.getBoundingClientRect().top - Math.max(0, header) - gap;
+  };
+  window.scrollTo({ top: window.scrollY + offset(), behavior });
+  let tries = 0;
+  let last = -1;
+  let quiet = 0;
+  const check = () => {
+    // wait until the page has stopped scrolling, then correct any drift
+    if (window.scrollY !== last) { last = window.scrollY; quiet = 0; setTimeout(check, 120); return; }
+    if (++quiet < 2) { setTimeout(check, 120); return; }
+    const drift = offset();
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (Math.abs(drift) > 2 && tries++ < 3 && !(drift > 0 && window.scrollY >= maxScroll - 1)) {
+      window.scrollTo({ top: window.scrollY + drift, behavior: 'auto' });
+      last = -1; quiet = 0;
+      setTimeout(check, 300);
+    }
+  };
+  setTimeout(check, 200);
+}
+
+// Devices with a mouse (hover-capable, precise pointer); touch screens open the dropdown by tapping.
+const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+function setTocOpen(toc, open) {
+  if (!toc) return;
+  toc.classList.toggle('is-open', open);
+  toc.querySelector('[data-toc-toggle]')?.setAttribute('aria-expanded', String(open));
+}
 
 function HeroImage({ image }) {
   if (!image) return null;
@@ -39,6 +77,10 @@ export default function PageView({ html, className }) {
   const slug = path.match(/^\/therapy-services\/([^/]+)$/)?.[1];
   if (slug) source = serviceLayout(therapyTopic(source, slug), slug);
   if (path === '/therapy-services') source = servicesIndex(source);
+  // Blog articles: section ids and an "On This Page" list built from their own headings.
+  const blogSlug = path.match(/^\/blog\/([^/]+)$/)?.[1];
+  if (blogSlug) source = serviceLayout(source, blogSlug, { article: true });
+  source = placeToc(source);
 
   const heroImage = therapyHeroImages[path];
   const split = splitHero(source, heroImage?.src);
@@ -51,6 +93,42 @@ export default function PageView({ html, className }) {
     const Widget = WIDGETS[part];
     return Widget ? <Widget key={i} /> : null;
   });
+
+  // "On This Page" dropdown: collapsed by default; closes on outside click, on Escape (focus returns to
+  // the button) and when a topic is chosen.
+  useEffect(() => {
+    const onPointer = (e) => {
+      const open = rootRef.current?.querySelector('.toc.is-open');
+      if (open && !open.contains(e.target)) setTocOpen(open, false);
+    };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      const open = rootRef.current?.querySelector('.toc.is-open');
+      if (!open) return;
+      setTocOpen(open, false);
+      open.querySelector('[data-toc-toggle]')?.focus();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    // With a mouse, hovering the button opens the dropdown; it stays open while the pointer moves into the
+    // panel and closes shortly after the pointer leaves both (not while a topic has keyboard focus).
+    const tocs = canHover() ? [...(rootRef.current?.querySelectorAll('.toc') ?? [])] : [];
+    const timers = new Map();
+    const enter = (e) => { clearTimeout(timers.get(e.currentTarget)); setTocOpen(e.currentTarget, true); };
+    const leave = (e) => {
+      const toc = e.currentTarget;
+      timers.set(toc, setTimeout(() => {
+        if (!toc.matches(':hover') && !document.activeElement?.closest?.('.toc-link')) setTocOpen(toc, false);
+      }, 250));
+    };
+    for (const t of tocs) { t.addEventListener('pointerenter', enter); t.addEventListener('pointerleave', leave); }
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+      for (const t of tocs) { t.removeEventListener('pointerenter', enter); t.removeEventListener('pointerleave', leave); }
+      for (const id of timers.values()) clearTimeout(id);
+    };
+  }, [html, pathname]);
 
   // Highlight the "On This Page" link for the section currently being read.
   const rootRef = useRef(null);
@@ -85,11 +163,13 @@ export default function PageView({ html, className }) {
     // "On This Page" contents: the heading button collapses/expands the list (phones only, via CSS).
     const tocToggle = e.target.closest?.('[data-toc-toggle]');
     if (tocToggle) {
-      const open = tocToggle.getAttribute('aria-expanded') !== 'true';
-      tocToggle.setAttribute('aria-expanded', String(open));
-      tocToggle.closest('.toc')?.classList.toggle('is-open', open);
+      // Tap, Enter and Space toggle; a mouse click (the dropdown is already open from hovering) keeps it open.
+      const mouse = e.nativeEvent?.pointerType === 'mouse' && canHover();
+      setTocOpen(tocToggle.closest('.toc'), mouse || tocToggle.getAttribute('aria-expanded') !== 'true');
       return;
     }
+    // Choosing a topic closes the dropdown (then scrolls, below).
+    if (e.target.closest?.('.toc-link')) setTocOpen(e.target.closest('.toc'), false);
     const a = e.target.closest?.('a');
     const href = a?.getAttribute('href');
     // In-page anchors scroll smoothly and keep the router's location in step.
@@ -97,13 +177,7 @@ export default function PageView({ html, className }) {
       const target = document.getElementById(decodeURIComponent(href.slice(1)));
       if (!target) return;
       e.preventDefault();
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Land just below the sticky header (its height varies with screen width); sections bring their
-      // own top padding, sub-headings get a little breathing room.
-      const header = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-      const gap = target.tagName === 'SECTION' || target.tagName === 'ARTICLE' ? 0 : 16;
-      const top = target.getBoundingClientRect().top + window.scrollY - Math.max(0, header) - gap;
-      window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      scrollToSection(target, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
       window.history.replaceState(window.history.state, '', href);
       return;
     }

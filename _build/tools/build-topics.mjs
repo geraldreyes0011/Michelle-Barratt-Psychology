@@ -124,6 +124,18 @@ const MIGRATED = {
   },
 };
 
+// Banner photos for pages that have none from another source (empty-space review): every Therapy Services
+// banner shows a topic photo beside its title.
+const ST = '/images/stock';
+const EXTRA_HEROES = {
+  'acceptance-commitment-therapy': { src: '/images/wp/2026/06/meaningful-brisbane-psychology-sunflowers-cra.webp', alt: 'A woman standing calmly with her eyes closed in a field of sunflowers' },
+  'adhd-therapy': { src: `${ST}/pexels-8617568.webp`, alt: 'A child keeping their hands busy with a colourful fidget toy' },
+  assessments: { src: `${ST}/pexels-14797769.webp`, alt: 'A psychologist taking notes during an assessment appointment' },
+  'autism-therapy': { src: `${ST}/pexels-6623832.webp`, alt: 'A child arranging colourful toy numbers in a row' },
+  'salvation-army-veterans': { src: `${ST}/pexels-7467908.webp`, alt: 'A veteran smiling while talking with a therapist' },
+  'schema-therapy': { src: `${ST}/pexels-7176288.webp`, alt: 'A psychologist talking with a client in a bright room' },
+};
+
 // Topics with a supplied source that could not be accessed (Google Drive folders need sign-in).
 const INACCESSIBLE = {
   'emotional-dysregulation': 'https://drive.google.com/drive/folders/19GwhBvpUvNaMy_shvTR9xtQdws0fgY_K',
@@ -399,7 +411,7 @@ for (const slug of allTopicSlugs()) {
   const ref = existsSync(out) && !JSON.parse(readFileSync(out, 'utf8')).generated;
   if (ref) {
     // Hand-maintained pages keep their hero photo.
-    const hero = REVIEWED[slug]?.hero ?? MIGRATED[slug]?.hero;
+    const hero = REVIEWED[slug]?.hero ?? MIGRATED[slug]?.hero ?? EXTRA_HEROES[slug];
     if (hero) heroImages[`/therapy-services/${slug}`] = hero;
     report.push({ slug, status: 'existing-page', note: 'Reference page kept; content unchanged.' });
     continue;
@@ -423,7 +435,7 @@ for (const slug of allTopicSlugs()) {
         else if (!['h1', 'img'].includes(rest[k].type)) break;
       }
     }
-    if (spec.hero) heroImages[`/therapy-services/${slug}`] = spec.hero;
+    if (spec.hero ?? EXTRA_HEROES[slug]) heroImages[`/therapy-services/${slug}`] = spec.hero ?? EXTRA_HEROES[slug];
     html = `<!--$-->${heroHtml({ title, eyebrow: category.title, intro })}`
       + renderBody(rest, { heroImageSrc: spec.hero?.src, defaultAlt: title, sectionIds: spec.sectionIds })
       + `<div data-mbp="related"></div>${ctaHtml}<!--/$-->`;
@@ -439,6 +451,7 @@ for (const slug of allTopicSlugs()) {
     entry = INACCESSIBLE[slug]
       ? { slug, status: 'blank-source-inaccessible', source: INACCESSIBLE[slug], note: 'Google Drive folder requires sign-in; nothing could be retrieved.' }
       : { slug, status: 'blank-no-source', note: 'No source supplied; page left blank.' };
+    if (EXTRA_HEROES[slug]) heroImages[`/therapy-services/${slug}`] = EXTRA_HEROES[slug];
   }
 
   // Meta description: the page's own first paragraph (blank pages get none).

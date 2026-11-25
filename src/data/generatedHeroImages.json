@@ -86,5 +86,29 @@
   "/therapy-services/parkinsons": {
     "src": "/images/stock/pexels-5790835.webp",
     "alt": "An older couple sharing an affectionate moment"
+  },
+  "/therapy-services/acceptance-commitment-therapy": {
+    "src": "/images/wp/2026/06/meaningful-brisbane-psychology-sunflowers-cra.webp",
+    "alt": "A woman standing calmly with her eyes closed in a field of sunflowers"
+  },
+  "/therapy-services/adhd-therapy": {
+    "src": "/images/stock/pexels-8617568.webp",
+    "alt": "A child keeping their hands busy with a colourful fidget toy"
+  },
+  "/therapy-services/assessments": {
+    "src": "/images/stock/pexels-14797769.webp",
+    "alt": "A psychologist taking notes during an assessment appointment"
+  },
+  "/therapy-services/autism-therapy": {
+    "src": "/images/stock/pexels-6623832.webp",
+    "alt": "A child arranging colourful toy numbers in a row"
+  },
+  "/therapy-services/salvation-army-veterans": {
+    "src": "/images/stock/pexels-7467908.webp",
+    "alt": "A veteran smiling while talking with a therapist"
+  },
+  "/therapy-services/schema-therapy": {
+    "src": "/images/stock/pexels-7176288.webp",
+    "alt": "A psychologist talking with a client in a bright room"
   }
 }

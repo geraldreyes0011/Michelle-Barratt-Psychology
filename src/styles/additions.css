@@ -375,30 +375,36 @@ aside a[href="tel:131114"] { color: #D84B83; border-color: #D84B83; }
 /* Footer "In immediate danger?" box: the "Lifeline 13 11 14" line in brand pink. */
 footer p:has(> a[href="tel:131114"]), footer p > a[href="tel:131114"], footer p > a[href="tel:131114"]:hover { color: #D84B83; font-weight: 600; }
 
-/* "On This Page" contents (long service pages): a bordered panel of numbered anchor links, two columns
-   on wide screens; on phones it collapses behind its heading. The current section is highlighted. */
-.toc { margin: 0.5rem 0 0.25rem; max-width: 48rem; border: 1px solid #DCE6E3; border-radius: 0.375rem; background: #F7F9F8; padding: 1rem 1.25rem; }
-.toc-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; cursor: pointer; }
-.toc-title { font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #2E6F7A; }
-.toc-chevron { width: 1.1rem; height: 1.1rem; color: #2E6F7A; transition: transform 250ms ease; }
+/* "On This Page" dropdown (meeting minutes): sits below the page banner, collapsed by default. Closed it
+   is a compact brand-teal button with the label in brand yellow and a chevron; open, a panel in the brand
+   sage #689F9A of white topic links (alphabetical) drops down over the page (client request: all text
+   white). White on #689F9A is 3.0:1, so the links are semibold with a faint shadow; a hovered or focused
+   topic deepens to #4E7F7A (white 4.5:1).
+   Opens on hover with a mouse, on tap, Enter or Space otherwise. Placement and sorting: placeToc() in
+   serviceLayout.js; open/close: PageView.jsx. The current section is underlined. */
+.toc-bar { background-color: #fff; padding-top: 1.75rem; }
+.toc { position: relative; display: inline-block; max-width: 100%; margin: 0; }
+.toc-toggle { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.55rem 1rem 0.55rem 1.15rem; border-radius: 0.375rem; background-color: #004C54; cursor: pointer; transition: background-color 200ms ease; }
+.toc-toggle:hover, .toc.is-open .toc-toggle { background-color: #006a74; box-shadow: 0 4px 14px rgb(0 76 84 / 0.28); }
+.toc-toggle:focus-visible { outline: 3px solid #689F9A; outline-offset: 2px; }
+.toc-title { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+.toc-chevron { width: 1.1rem; height: 1.1rem; color: #fff; transition: transform 200ms ease; }
 .toc.is-open .toc-chevron { transform: rotate(180deg); }
-.toc-list { display: none; margin-top: 0.75rem; list-style: none; padding: 0; }
-.toc.is-open .toc-list { display: grid; }
-.toc-link { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.4rem 0.5rem; margin-inline: -0.5rem; border-radius: 3px; font-size: 15px; line-height: 1.4; color: #0E2A2F; transition: color 200ms ease, background-color 200ms ease; }
-.toc-dot { margin-top: 0.45rem; transition: background-color 200ms ease; }
-.toc-link:hover, .toc-link:focus-visible { background-color: #2E6F7A; color: #fff; }
-.toc-link:hover .toc-dot, .toc-link:focus-visible .toc-dot { background-color: #fff; }
-/* Active entry: emphasised with a hairline outline rather than a heavier weight, so its text never
-   rewraps (a wrap would change the list's height and shift the page while scrolling). */
-.toc-link.is-active { color: #2E6F7A; -webkit-text-stroke: 0.035em currentColor; }
-.toc-link.is-active:hover { color: #fff; }
-@media (width>=768px) {
-  .toc { padding: 1.25rem 1.5rem; }
-  .toc-toggle { pointer-events: none; cursor: default; }
-  .toc-chevron { display: none; }
-  .toc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
-}
-@media (prefers-reduced-motion: reduce) { .toc-chevron, .toc-link { transition: none; } }
+.toc-list { position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 30; width: min(56rem, calc(100vw - 2.5rem)); max-height: min(70vh, 34rem); overflow-y: auto;
+  display: block; list-style: none; margin: 0; padding: 0.6rem; border-radius: 0.5rem; background-color: #689F9A; box-shadow: 0 12px 28px rgb(14 42 47 / 0.22);
+  opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 180ms; }
+.toc.is-open .toc-list { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.toc-list > li { break-inside: avoid; }
+.toc-link { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.5rem 0.65rem; border-radius: 0.3rem; font-size: 15px; font-weight: 600; line-height: 1.4; color: #fff; text-shadow: 0 1px 1px rgb(14 42 47 / 0.35); transition: background-color 150ms ease; }
+.toc-dot { margin-top: 0.45rem; background-color: #fff; }
+.toc-link:hover, .toc-link:focus-visible { background-color: #4E7F7A; color: #fff; outline: none; }
+.toc-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.toc-link:focus-visible { box-shadow: inset 0 0 0 2px #fff; }
+.toc-link.is-active > span:last-child { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* Alphabetical order reads down each column. */
+@media (width>=768px) { .toc-list { columns: 2; column-gap: 0.5rem; padding: 0.75rem; } }
+@media (width>=1024px) { .toc-list { columns: 3; } }
+@media (prefers-reduced-motion: reduce) { .toc-chevron, .toc-link, .toc-list, .toc-toggle { transition: none; } }
 
 /* Section photos beside text (ADHD service page): below the text at a consistent 16:9 on phones and
    tablets; from 1024px a wider photo column whose image runs the full height of the heading and text
@@ -409,7 +415,10 @@ footer p:has(> a[href="tel:131114"]), footer p > a[href="tel:131114"], footer p 
 .photo-fill + :is(p, ul) { margin-top: 1.25rem; }
 @media (width>=1280px) {
   .photo-fill { grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr); align-items: stretch; column-gap: 3rem; }
-  .photo-fill-img { aspect-ratio: auto; max-width: none; height: 100%; min-height: 320px; max-height: 620px; align-self: center; }
+  .photo-fill-img { aspect-ratio: auto; max-width: none; height: 100%; min-height: 320px; max-height: 900px; align-self: center; }
+  /* Text much taller than the photo (long topic sections): the photo travels with the text, staying in
+     view just below the sticky header, so no empty column opens up beside the text. */
+  .photo-fill-img { align-self: start; position: sticky; top: 11rem; max-height: min(900px, calc(100vh - 13rem)); }
 }
 
 /* Therapy Services pages: main body paragraphs are justified from tablet width up (on phones the short
@@ -419,24 +428,42 @@ footer p:has(> a[href="tel:131114"]), footer p > a[href="tel:131114"], footer p 
   .svc-page p.max-w-3xl.leading-\[1\.75\] { text-align: justify; -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 7 3 3; }
 }
 
-/* ADHD page content boxes (What Support Does MBP Provide?, everyday life, family support, treatment
-   options): soft sage (#689F9A, slightly transparent) with white text; a light text shadow helps the
-   white read on the mid-tone sage. */
-.support-cards > div { background-color: rgb(104 159 154 / 0.9); border-color: transparent; }
-.support-cards > div :is(h3, p) { color: #fff; text-shadow: 0 1px 1px rgb(14 42 47 / 0.35); }
-.support-cards > div p { font-weight: 500; }
-.support-cards > div > span { background-color: #fff; }
+/* Content boxes (What Support Does MBP Provide?, everyday life, family support, treatment options, ...):
+   sage with yellow headings and white text (meeting minutes). The sage is a deeper shade of the brand
+   sage (#689F9A) so the text stays readable: white 4.5:1, bold yellow headings 3.1:1 (large text). The
+   small decorative dot above each box title is hidden (unnecessary bullet points). */
+.support-cards > div { background-color: #4E7F7A; border-color: transparent; }
+.support-cards > div h3 { color: #FFD200; font-weight: 700; }
+.support-cards > div p { color: #fff; font-weight: 500; }
+.support-cards > div > span[aria-hidden="true"] { display: none; }
+
+/* Sage "Contact Us" panels on Therapy Services pages (sage banners, meeting minutes): yellow heading,
+   white text and links, the standard black/yellow button. Crisis lines keep their pink on a white
+   highlight so they stay readable on the sage. */
+.svc-page .svc-contact { padding: 2.5rem 1.25rem; }
+.svc-page .svc-contact > div, .svc-page div#contact-us { background-color: #4E7F7A; border-radius: 0.75rem; color: #fff; }
+.svc-page div#contact-us { padding: 2.25rem 1.5rem; }
+.svc-page :is(.svc-contact, div#contact-us) :is(h2, h3) { color: #FFD200; }
+.svc-page :is(.svc-contact, div#contact-us) :is(p, li, span:not(.crisis-note)) { color: #fff; }
+.svc-page :is(.svc-contact, div#contact-us) p.text-rose { color: rgb(255 255 255 / 0.85); }
+.svc-page :is(.svc-contact, div#contact-us) a:not(.btn-black-yellow) { color: #fff; text-decoration-color: rgb(255 255 255 / 0.7); }
+.svc-page :is(.svc-contact, div#contact-us) .crisis-note { color: #D84B83; background-color: #fff; padding: 0.1em 0.45em; border-radius: 0.25rem; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 1.9; }
+
+/* A photo block that follows other content (two topics with photos in one section) gets clear space. */
+.photo-fill:not(:first-child) { margin-top: 3rem; }
 
 /* Therapy Services pages (layout of the ADHD page): every text section uses the full content width:
    headings, paragraphs, lists and the "On This Page" contents. In sections with a photo the text fills
    its column beside the photo. The centred "Contact Us" sections keep their narrower measure. */
-.svc-page section[id]:not(#contact-us, .svc-contact) :is(p.max-w-3xl, ul.max-w-3xl, .mb-10.max-w-3xl, .mb-6.max-w-3xl),
-.svc-page .toc { max-width: none; }
-@media (width>=1024px) { .svc-page .toc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.svc-page section[id]:not(#contact-us, .svc-contact) :is(p.max-w-3xl, ul.max-w-3xl, .mb-10.max-w-3xl, .mb-6.max-w-3xl) { max-width: none; }
 /* "Contact Us" sections: heading, text and button centred. */
 :is(#contact-us, .svc-contact) .max-w-3xl { margin-inline: auto; text-align: center; }
 .svc-page :is(#contact-us, .svc-contact) p.max-w-3xl { text-align: center; }
 :is(#contact-us, .svc-contact) .flex { justify-content: center; }
+/* "Start with a Conversation" / Contact Us panels: every heading (including the sub-heading under the
+   section heading), paragraph and list is centred, on every screen size. */
+:is(#contact-us, .svc-contact) :is(h2, h3, p, ul, li) { text-align: center; }
+:is(#contact-us, .svc-contact) h3.svc-sub { margin-inline: auto; }
 
 /* Header and footer brand text (both lines): the font's heaviest weight (700), thickened further with a
    fine outline in each letter's own colour, so pink letters stay pink. The outline adds no width, so
@@ -483,10 +510,23 @@ footer p:has(> a[href="tel:131114"]), footer p > a[href="tel:131114"], footer p 
 /* Phones: large cards keep comfortable but smaller inner padding. */
 @media (width<640px) { #main .p-8 { padding: 1.5rem; } }
 
-/* ADHD Therapy - Children & Adolescents: the reviewed PDF's heading levels. Section headings (the PDF's
+/* Therapy Services heading levels (ADHD Therapy - Children & Adolescents is the reference; pages built from
+   the reviewed documents use the same classes): the reviewed PDF's heading levels. Section headings (the PDF's
    large capitals) use the page h2; its second level (e.g. "Supporting Children and Teenagers with ADHD")
    and third level (e.g. "What Support Does MBP Provide?") step down clearly from it and stay larger than
    the box titles. */
 .svc-sub { font-size: 24px; line-height: 1.2; }
 .svc-minor { font-size: 22px; line-height: 1.25; }
+/* Minor headings on the other Therapy Services pages match the reference page's minor heading size. */
+.svc-page section[id] h3.text-2xl { font-size: 22px; line-height: 1.25; }
 @media (width>=768px) { .svc-sub { font-size: 28px; } }
+
+/* Empty-space review: long lists of short items set full width left most of the line empty, so on wide
+   screens a list of six or more items (not beside a photo, not in the centred Contact panels) flows into
+   two columns. A section that is only a heading (e.g. "Learn More About ...") drops its empty bottom padding. */
+@media (width>=1024px) {
+  .svc-page section[id]:not(.svc-contact) > div > ul.max-w-3xl:has(> li:nth-child(6)) { columns: 2; column-gap: 3rem; }
+  .svc-page section[id]:not(.svc-contact) > div > ul.max-w-3xl:has(> li:nth-child(6)) > li { break-inside: avoid; margin-top: 0; margin-bottom: 0.625rem; }
+}
+.svc-page section.svc-heading-only > div { padding-bottom: 0; }
+.svc-page section.svc-heading-only .mb-10, .svc-page section.svc-heading-only .mb-6 { margin-bottom: 0; }
