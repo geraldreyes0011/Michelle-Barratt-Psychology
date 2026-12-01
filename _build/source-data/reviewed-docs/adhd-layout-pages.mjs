@@ -25,7 +25,7 @@ export const LAYOUT_PAGES = {
       intro: [`${ST}/pexels-6624311.webp`, 'A mother holding her young child close on the couch'],
       understanding: [`${ST}/pexels-7447266.webp`, 'A psychologist using happy and sad face cards with a young girl'],
       family: [`${ST}/pexels-7447257.webp`, 'A young girl covering her ears while sitting between her parents'],
-      'where-to-start': [`${WP}/2025/11/getty-images-FT1rzr0K1R4-unsplash.webp`, 'A child psychologist taking notes while a young boy sits at a play table'],
+      'where-to-start': [`${ST}/pexels-4474005.webp`, 'A mother and her young daughter drawing together at home'],
     },
   },
   'oppositional-defiant-disorder': {
@@ -43,7 +43,7 @@ export const LAYOUT_PAGES = {
   bullying: {
     photos: {
       intro: [`${ST}/pexels-6936470.webp`, 'A girl sitting alone in a classroom while classmates point at her'],
-      understanding: [`${WP}/2026/01/1244.webp`, 'A teenage girl with her school bag, looking tired and withdrawn'],
+      understanding: [`${ST}/pexels-7929440.webp`, 'A boy with his head in his hands at a classroom table'],
     },
   },
   'emotional-dysregulation': {
@@ -61,6 +61,7 @@ export const LAYOUT_PAGES = {
   'child-adolescent-trauma': {
     photos: {
       intro: [`${ST}/pexels-4934748.webp`, 'A father comforting his crying young son', '50% 40%'],
+      understanding: [`${ST}/pexels-7247523.webp`, 'A teenager sitting quietly on the edge of a bed'],
     },
   },
   'adolescent-anxiety-depression': {
@@ -141,7 +142,7 @@ export const LAYOUT_PAGES = {
   // ---------------------------------------------------------------- Complex Clinical Therapy
   'autism-therapy': {
     photos: {
-      'where-to-start': [`${WP}/2026/06/getty-images-M3fkj_5o0eg-unsplash.webp`, 'A woman taking part in a relaxed online therapy session from home'],
+      'where-to-start': [`${ST}/pexels-4100661.webp`, 'A teenage boy talking with a psychologist'],
     },
   },
   'bipolar-disorder': {

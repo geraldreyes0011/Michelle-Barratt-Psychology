@@ -80,11 +80,13 @@ function splitLead(blocks) {
   return [blocks, []];
 }
 
-export function serviceLayout(html, slug) {
+// options.article: blog articles get section ids and contents only (their figures, boxes and section
+// styling are left as they are).
+export function serviceLayout(html, slug, { article = false } = {}) {
   // Pages that already carry their own contents (old "toc", or the ADHD design's "toc toc-optional")
   // are complete: they are built by _build/tools/build-*.mjs and need no layout pass.
   if (!html || html.includes('class="toc"') || html.includes('class="toc toc-optional"')) return html;
-  const photos = servicePhotos[slug] ?? [];
+  const photos = article ? [] : servicePhotos[slug] ?? [];
   const used = new Set();
   const seen = {};
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -105,11 +107,11 @@ export function serviceLayout(html, slug) {
     const inner = m[0].slice(open[0].length, -'</div></section>'.length);
     const head = HEADING.exec(inner);
     if (!head) continue;
-    const body = topLevel(inner.slice(head[0].length)).filter((b) => !b.startsWith('<figure'));
+    const body = topLevel(inner.slice(head[0].length)).filter((b) => article || !b.startsWith('<figure'));
     const label = head[1].replace(/<[^>]+>/g, '').replace(/:\s*$/, '').trim();
     const key = norm(head[1]);
     seen[key] = (seen[key] ?? 0) + 1;
-    const contact = CONTACT_HEADING.test(decode(head[1]));
+    const contact = !article && CONTACT_HEADING.test(decode(head[1]));
     sections.push({
       start: m.index, end: m.index + m[0].length, cls: open[2], heading: head[0], label, key, n: seen[key], contact,
       id: open[1] ? (ids.add(open[1]), open[1]) : null, body,
@@ -145,7 +147,7 @@ export function serviceLayout(html, slug) {
   const first = sections[0];
   let out = html;
   for (const s of [...sections].reverse()) {
-    let body = s.body.map((b) => (isCards(b) ? b.replace('my-8"', 'my-8 support-cards"') : b));
+    let body = article ? s.body : s.body.map((b) => (isCards(b) ? b.replace('my-8"', 'my-8 support-cards"') : b));
     if (s.contact && !body.some((b) => b.includes('href="/contact"'))) body.push(`<div class="mt-6 flex flex-wrap gap-3">${CONTACT_BTN}</div>`);
     const photo = photos.find((p) => norm(p[0]) === s.key && (p[3]?.n ?? 1) === s.n);
     let inner;
@@ -162,12 +164,31 @@ export function serviceLayout(html, slug) {
       if (at >= 0) rest = [...rest.slice(0, at), tocHtml(entries), ...rest.slice(at)];
       else rest = [...rest, tocHtml(entries)];
     }
-    const cls = s.contact ? `${s.cls.trim()} svc-contact ` : s.cls;
+    const cls = s.contact ? `${s.cls.trim()} svc-contact ` : !body.length && !inner.includes('photo-fill') ? `${s.cls.trim()} svc-heading-only ` : s.cls;
     const rebuilt = `<section id="${s.id}" class="${cls}"><div class="mx-auto max-w-7xl px-5 py-14 md:py-20 ">${inner}${rest.join('')}</div></section>`;
     out = out.slice(0, s.start) + rebuilt + out.slice(s.end);
   }
   if (import.meta.env?.DEV) for (const p of photos) if (!used.has(p)) console.warn(`[serviceLayout] ${slug}: no section "${p[0]}" for photo ${p[1]}`);
   return out;
+}
+
+// "On This Page" dropdown (meeting minutes): whatever built a page's contents list, it sits directly below
+// the page banner, before the article content, with its topics in alphabetical order. Collapsed by
+// default; the open/close behaviour is in PageView and the styling in additions.css (.toc-bar, .toc).
+export function placeToc(html) {
+  const a = html?.indexOf('<nav class="toc"') ?? -1;
+  if (a < 0) return html;
+  const b = html.indexOf('</nav>', a) + 6;
+  let nav = html.slice(a, b);
+  const rest = html.slice(0, a) + html.slice(b);
+  const items = [...nav.matchAll(/<li>[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  const label = (li) => decode(li).replace(/\s+/g, ' ');
+  items.sort((x, y) => label(x).localeCompare(label(y), 'en', { numeric: true, sensitivity: 'base' }));
+  nav = nav.replace(/(<ol[^>]*>)[\s\S]*(<\/ol>)/, (m, open, close) => `${open}${items.join('')}${close}`);
+  const heroEnd = rest.indexOf('</section>');
+  if (heroEnd < 0) return html;
+  const at = heroEnd + 10;
+  return `${rest.slice(0, at)}<div class="toc-bar"><div class="mx-auto max-w-7xl px-5">${nav}</div></div>${rest.slice(at)}`;
 }
 
 // Any page: Contact Us buttons use the one standard design (black with brand-yellow text).

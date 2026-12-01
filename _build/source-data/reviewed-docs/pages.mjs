@@ -12,7 +12,7 @@ export const PAGES = {
   // ---------------------------------------------------------------- existing pages, rebuilt from the documents
   'adult-therapy': { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
   burnout: { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
-  // child-anxiety: now built in the ADHD design by build-adhd-layout.mjs (adhd-layout-pages.mjs).
+  'child-anxiety': { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
   'adolescent-anxiety-depression': { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
   'child-self-esteem': { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
   bullying: { photos: {} /* built in the ADHD design: adhd-layout-pages.mjs */ },
@@ -25,6 +25,7 @@ export const PAGES = {
   diabetes: { photos: {
     'why-the-mental-load': [`${ST}/pexels-17947739.webp`, 'A person checking their glucose monitor reading on a phone app'],
     'compassionate-evidence-based': [`${WP}/2026/06/pexels-karola-g-6255607.webp`, 'Two women talking in a calm counselling room'],
+    'practical-everyday-steps': [`${WP}/2026/06/getty-images-M3fkj_5o0eg-unsplash.webp`, "A woman in a telehealth appointment on her laptop"],
   } },
 
   // ---------------------------------------------------------------- pages that had no content
@@ -61,6 +62,7 @@ export const PAGES = {
     photos: {
       'why-mood-and-anxiety': [`${ST}/pexels-8441852.webp`, 'Two people holding hands in support'],
       'navigating-changing-roles': [`${ST}/pexels-14866317.webp`, 'An older couple walking together, one using a walking aid', '50% 40%'],
-    },
+    'what-could-change': [`${ST}/pexels-8480423.webp`, "An older man sitting by a window at home"],
+  },
   },
 };

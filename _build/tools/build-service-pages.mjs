@@ -42,8 +42,11 @@ const pHtml = (t) => (isCrisis(t)
   : `<p class="max-w-3xl text-[17px] leading-[1.75] text-ink/90 mb-5">${inline(t)}</p>`);
 const ulHtml = (items) => `<ul class="max-w-3xl space-y-2.5 my-6">${items.map((i) => `<li class="flex gap-3 text-[17px] leading-relaxed text-ink/90"><span class="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-rose" aria-hidden="true"></span><span>${inline(i)}</span></li>`).join('')}</ul>`;
 const cardsHtml = (cards) => `<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 my-8 support-cards">${cards.map((c) => `<div class="bg-white/70 rounded border border-lilac p-6"><span class="block h-2.5 w-2.5 rounded-full bg-ocean mb-4" aria-hidden="true"></span><h3 class="text-xl font-semibold mb-2">${esc(c.title)}</h3><p class="text-[15px] leading-relaxed text-ink/85">${inline(c.text)}</p></div>`).join('')}</div>`;
-const h3Html = (t) => `<h3 class="text-2xl font-semibold mt-8 mb-3">${esc(t)}</h3>`;
-const h2Html = (s) => `<div class="mb-10 max-w-3xl">${s.eyebrow ? `<p class="text-[12px] font-semibold uppercase tracking-[0.2em] mb-2.5 text-rose">${esc(s.eyebrow)}</p>` : ''}<h2 class="text-3xl md:text-4xl font-semibold">${esc(s.heading)}</h2><div class="h-[3px] w-14 bg-sun mt-5" aria-hidden="true"></div></div>`;
+// Heading levels follow the ADHD Therapy - Children & Adolescents page (the design reference): the
+// document's section label (its large capitals, e.g. UNDERSTANDING BURNOUT) is the section heading (h2),
+// the document's heading under it is the sub-heading (h3.svc-sub), and item headings are minor (h3.svc-minor).
+const h3Html = (t) => `<h3 class="svc-minor font-semibold mt-8 mb-3">${esc(t)}</h3>`;
+const h2Html = (s) => `<div class="mb-10 max-w-3xl"><h2 class="text-3xl md:text-4xl font-semibold">${esc(s.eyebrow || s.heading)}</h2><div class="h-[3px] w-14 bg-sun mt-5" aria-hidden="true"></div></div>${s.eyebrow ? `<h3 class="svc-sub font-semibold mb-3">${esc(s.heading)}</h3>` : ''}`;
 const buttonHtml = () => `<div class="mt-6 flex flex-wrap gap-3">${CONTACT_BTN}</div>`;
 const tocHtml = (sections) => `<nav class="toc" aria-labelledby="toc-title"><button type="button" class="toc-toggle" data-toc-toggle aria-expanded="false" aria-controls="toc-list"><span id="toc-title" class="toc-title">On This Page</span>${CHEVRON_DOWN}</button><ol id="toc-list" class="toc-list">${sections.map((s) => `<li><a class="toc-link" href="#${s.id}"><span class="toc-dot h-1.5 w-1.5 shrink-0 rounded-full bg-rose" aria-hidden="true"></span><span>${esc(s.toc)}</span></a></li>`).join('')}</ol></nav>`;
 const photoHtml = ([src, alt, pos]) => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" class="photo-fill-img w-full object-cover rounded-lg border border-lilac"${pos ? ` style="object-position:${pos}"` : ''}/>`;
@@ -86,8 +89,8 @@ function parse(text) {
     if (inRefs) { refs.push(l.replace(/^- /, '')); continue; }
     if (l.startsWith('## ')) {
       const [id, eyebrow, heading, toc] = l.slice(3).split('|').map((s) => s.trim());
-      // Contents entries show the section heading only (as on the Child & Adolescent Therapy page).
-      sections.push({ id, eyebrow, heading, toc: heading, items: [] });
+      // Contents entries show the section heading (h2), as on the ADHD page.
+      sections.push({ id, eyebrow, heading, toc: eyebrow || heading, items: [] });
       continue;
     }
     sections.at(-1).items.push(l);
