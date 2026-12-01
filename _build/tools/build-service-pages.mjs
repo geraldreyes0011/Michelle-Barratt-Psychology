@@ -19,6 +19,8 @@ const srcDir = join(root, '_build/source-data/reviewed-docs');
 const pagesDir = join(root, 'src/data/pages');
 const { primaryCategory } = await import(pathToFileURL(join(root, 'src/data/therapyMenu.js')).href);
 const { PAGES } = await import(pathToFileURL(join(srcDir, 'pages.mjs')).href);
+// Pages built in the ADHD design by build-adhd-layout.mjs are skipped here (their heroes still apply).
+const { LAYOUT_PAGES } = await import(pathToFileURL(join(srcDir, 'adhd-layout-pages.mjs')).href);
 
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const BTN = 'inline-flex items-center justify-center min-h-12 px-7 rounded whitespace-nowrap text-[13px] font-semibold uppercase tracking-[0.12em] transition-colors duration-300';
@@ -191,6 +193,7 @@ if (!dry) {
 }
 for (const [slug, cfg] of Object.entries(PAGES)) {
   if (only.length && !only.includes(slug)) continue;
+  if (LAYOUT_PAGES[slug]) continue;
   if (!existsSync(join(srcDir, `${cfg.source ?? slug}.svc`))) throw new Error(`${slug}: missing source`);
   if (dry) console.log(slug);
   const r = build(slug, cfg, { dry });

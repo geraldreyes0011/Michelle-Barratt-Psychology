@@ -81,7 +81,9 @@ function splitLead(blocks) {
 }
 
 export function serviceLayout(html, slug) {
-  if (!html || html.includes('class="toc"')) return html;
+  // Pages that already carry their own contents (old "toc", or the ADHD design's "toc toc-optional")
+  // are complete: they are built by _build/tools/build-*.mjs and need no layout pass.
+  if (!html || html.includes('class="toc"') || html.includes('class="toc toc-optional"')) return html;
   const photos = servicePhotos[slug] ?? [];
   const used = new Set();
   const seen = {};

@@ -2,13 +2,13 @@
 @title ADHD Therapy - Children & Adolescents
 @meta-title ADHD Therapy - Children & Adolescents | Michelle Barratt Psychology
 # understanding-adhd | Understanding ADHD in Children and Teenagers
+[toc]
 [photo understanding]
 Attention-deficit/hyperactivity disorder (ADHD) is a neurodevelopmental condition that can affect attention, activity levels, impulse control, emotional regulation, and executive functioning. Children and teenagers with ADHD may experience difficulties concentrating, managing time, organising tasks, following instructions, or regulating their emotions.
 ADHD can affect different areas of life, including learning, friendships, family relationships, and everyday routines. While challenges may change as a child grows, appropriate support can help young people understand their strengths, develop practical skills, and navigate daily life with greater confidence.
 At Michelle Barratt Psychology (MBP), we help families access appropriate psychological and allied health support for children and teenagers experiencing ADHD-related challenges. Care is guided by each young person's individual needs, developmental stage, and family circumstances.
 ### clinically-informed-support | Clinically informed support
 Michelle Barratt Psychology provides a professional, supportive entry point for families seeking assistance with ADHD-related concerns. We coordinate enquiries, referrals, and intake processes to help connect families with suitable practitioners, allowing clinicians to focus on assessment and therapeutic care.
-[toc]
 # our-approach | Our Approach
 ## Supporting Children and Teenagers with ADHD
 [photo our-approach]
@@ -45,7 +45,7 @@ Planning, prioritising, remembering responsibilities, estimating time, starting 
 Some children experience high activity levels or difficulty remaining seated when expected. For some teenagers, restlessness may be experienced more internally, such as difficulty relaxing or settling their thoughts.
 #### Impulsivity and Emotional Regulation
 Some young people may interrupt conversations, act before considering the consequences, struggle with waiting, or experience strong emotional reactions when frustrated or overwhelmed.
-These experiences vary between individuals. Understanding how ADHD affects a particular child can help families and practitioners identify practical, individualised strategies.
+[note Every child is different] These experiences vary between individuals. Understanding how ADHD affects a particular child can help families and practitioners identify practical, individualised strategies.
 # for-parents | For Parents
 ## Supporting Your Child Through ADHD
 [photo for-parents]
@@ -103,7 +103,7 @@ May include practical adjustments and strategies to support attention, organisat
 May address communication difficulties, family stress, and challenges with routines and relationships.
 #### Medical assessment and medication management
 A qualified medical practitioner can assess whether medication may be appropriate and discuss potential benefits, risks, and monitoring requirements.
-Medication and psychological or behavioural interventions may be used together where appropriate. Treatment decisions should be individualised and discussed with suitably qualified health professionals.
+[note Often combined] Medication and psychological or behavioural interventions may be used together where appropriate. Treatment decisions should be individualised and discussed with suitably qualified health professionals.
 # accessing-support | Accessing Support
 ## Finding the Right ADHD Support for Your Child
 [photo accessing-support]
